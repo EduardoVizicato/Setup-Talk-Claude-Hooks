@@ -1,0 +1,157 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session_start.py",
+            "statusMessage": "Loading branch, PRs and board context...",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/prompt_context.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block_destructive.py",
+            "statusMessage": "Checking command safety...",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/git_policy.py",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(git diff*)",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/git_compress.py --intercept",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_paths.py",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__github__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/mcp_guard.py",
+            "statusMessage": "Checking MCP write policy...",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(*.cs)",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/auto_format.py",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/secret_scan.py",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool_log.py",
+            "async": true
+          }
+        ]
+      }
+    ],
+
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/definition_of_done.py",
+            "statusMessage": "Definition of done: building and testing...",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+
+    "SubagentStop": [
+      {
+        "matcher": "story-planner|story-implementer|story-reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/subagent_gate.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|agent_needs_input|agent_completed",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/notify.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
+    "SessionEnd": [
+      {
+        "matcher": "clear|logout|prompt_input_exit|other",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session_end.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
