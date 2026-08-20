@@ -48,6 +48,8 @@ def main():
         print(f"Compressed diff: {compressed_bytes:>8} bytes  (~{compressed_tokens:.0f} tokens)")
         print(f"Saved:           {saved_pct:.1f}%")
     finally:
+        run(["git", "reset", "--hard", "HEAD"])
+        run(["git", "clean", "-fd", "--", "package-lock.json", "src/TaskApi/Model.designer.cs"])
         run(["git", "checkout", start_branch or "master"])
         run(["git", "branch", "-D", BENCH_BRANCH])
 
