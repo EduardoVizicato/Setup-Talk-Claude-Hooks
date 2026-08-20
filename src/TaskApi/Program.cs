@@ -23,6 +23,18 @@ app.MapPost("/tasks", (CreateTaskRequest request) =>
 app.MapGet("/tasks/{id:guid}", (Guid id) =>
     tasks.TryGetValue(id, out var task) ? Results.Ok(task) : Results.NotFound());
 
+app.MapPost("/tasks/{id:guid}/complete", (Guid id) =>
+{
+    if (!tasks.TryGetValue(id, out var task))
+    {
+        return Results.NotFound();
+    }
+
+    var completed = task with { IsDone = true };
+    tasks[id] = completed;
+    return Results.Ok(completed);
+});
+
 app.Run();
 
 public record CreateTaskRequest(string Title);
