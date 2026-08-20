@@ -6,7 +6,7 @@ import sys, os, re, json, datetime
 sys.path.insert(0, os.path.dirname(__file__))
 from _lib import read_input, deny, allow, ok, PROJECT_DIR
 
-REPO_NAME = "claude-hooks-demo"
+REPO_NAME = "Setup-Talk-Claude-Hooks"
 
 
 def main():
