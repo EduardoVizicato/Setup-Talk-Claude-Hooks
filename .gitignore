@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.coverage/
+.claude/work/
+.claude/logs/
+.claude/.dod-attempts
+.claude/settings.local.json
