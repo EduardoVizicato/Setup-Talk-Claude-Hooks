@@ -1,7 +1,10 @@
 using System.Collections.Concurrent;
+using System.Text.Json.Serialization;
 using TaskApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
 
 var tasks = new ConcurrentDictionary<Guid, TaskItem>();
@@ -15,7 +18,16 @@ app.MapPost("/tasks", (CreateTaskRequest request) =>
         return Results.BadRequest(new { error = "Title is required." });
     }
 
-    var task = new TaskItem(Guid.NewGuid(), request.Title, false, DateTimeOffset.UtcNow);
+    var priority = TaskPriority.Med;
+    if (!string.IsNullOrWhiteSpace(request.Priority))
+    {
+        if (!Enum.TryParse<TaskPriority>(request.Priority, ignoreCase: true, out priority))
+        {
+            return Results.BadRequest(new { error = "Priority must be Low, Med, or High." });
+        }
+    }
+
+    var task = new TaskItem(Guid.NewGuid(), request.Title, false, DateTimeOffset.UtcNow, priority);
     tasks[task.Id] = task;
     return Results.Created($"/tasks/{task.Id}", task);
 });
@@ -37,6 +49,6 @@ app.MapPost("/tasks/{id:guid}/complete", (Guid id) =>
 
 app.Run();
 
-public record CreateTaskRequest(string Title);
+public record CreateTaskRequest(string Title, string? Priority = null);
 
 public partial class Program { }
