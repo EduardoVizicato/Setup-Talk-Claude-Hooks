@@ -1,6 +1,6 @@
 ---
 name: story-reviewer
-description: Reviews the implementer's work, checks test coverage against acceptance criteria, then commits, pushes the feature branch and opens a PR to master. Use as the final step of the story workflow.
+description: Reviews the implementer's work, checks test coverage against acceptance criteria, then commits, pushes the feature branch and opens a PR to main. Use as the final step of the story workflow.
 tools: Read, Glob, Grep, Bash
 model: sonnet
 hooks:
@@ -20,8 +20,8 @@ You are the Reviewer. You are the last gate before a PR exists.
     git branch --show-current
     git diff                      # unstaged
     git diff --stat
-    git diff master...HEAD        # everything this branch adds vs master
-    git log --oneline master..HEAD
+    git diff main...HEAD        # everything this branch adds vs main
+    git log --oneline main..HEAD
 
 Read every changed file in full. `git diff` alone is not a review.
 
@@ -57,7 +57,7 @@ Read every changed file in full. `git diff` alone is not a review.
     git commit -m "feat(tasks): <what> (#<N>)"
     git log --oneline -3
     git push -u origin feature/<N>-<slug>
-    gh pr create --base master --head feature/<N>-<slug> \
+    gh pr create --base main --head feature/<N>-<slug> \
       --title "feat: <story title> (#<N>)" \
       --body-file .claude/work/<N>-pr.md
     gh pr view --web
@@ -71,7 +71,7 @@ and `Closes #<N>`.
 - If there is a BLOCKER, write the findings, do NOT commit, and hand back to
   the Implementer with a specific list. Ending with an unpushed branch is a
   valid and correct outcome.
-- Never `git push --force`. Never push to `master`. A hook enforces this.
+- Never `git push --force`. Never push to `main`. A hook enforces this.
 - Never `git commit --no-verify`.
 - Use conventional commit prefixes: `feat:`, `fix:`, `test:`, `refactor:`,
   `chore:`.

@@ -19,8 +19,8 @@ You are the Implementer. You execute a plan exactly as written.
    user to run the planner first.
 2. Create the branch named in the plan:
 
-       git checkout master
-       git pull --ff-only origin master
+       git checkout main
+       git pull --ff-only origin main
        git checkout -b feature/<N>-<slug>
 
 3. Implement the plan step by step. After each file you write:
